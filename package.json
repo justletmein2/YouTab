@@ -7,12 +7,13 @@
   "private": true,
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:lume": "node scripts/build.mjs --lume",
     "start": "node scripts/serve.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@fontsource/barlow": "^5.3.1",
-    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/figtree": "^5.3.1",
     "@mediapipe/hands": "^0.4.1675469240",
     "@spotify/basic-pitch": "^1.0.1",
     "mediabunny": "^1.66.7"

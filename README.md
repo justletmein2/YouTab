@@ -45,6 +45,10 @@ npm test
 
 O site pronto fica em `docs/`. No GitHub: Settings → Pages → Deploy from a branch → `main` e `/docs`. Em outro serviço de site estático, envie a pasta `docs`.
 
+## Como aba do Treino de guitarra
+
+`npm run build:lume` gera `lume/youtab/`, a pasta que vai dentro do site [lumeguitar.pages.dev](https://lumeguitar.pages.dev). O visual (cores, fontes, abas) é o mesmo nos dois lugares.
+
 ## O que esperar
 
 | Teste | Notas certas | Notas a mais | Casa certa só pelo som |
@@ -57,7 +61,7 @@ Esses dois áudios foram montados com amostras de guitarra gravada e têm gabari
 ## Limites
 
 - Uma guitarra só. Banda por cima vira nota errada: separe a guitarra antes (veja abaixo).
-- A captura do YouTube foi testada com um player simulado que segue a mesma interface, ainda não com o site real.
+- O player do YouTube foi conferido no site real; a gravação do trecho, só com um player simulado.
 - Trechos de até 5 minutos.
 - Distorção pesada em acordes, muito eco e câmera que se mexe pioram o resultado. Se a câmera se mexe, marque o braço em mais de um momento.
 

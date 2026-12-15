@@ -2,17 +2,22 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>YouTab · tab de guitarra a partir de vídeo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>YouTab · Treino de guitarra</title>
 <meta name="description" content="Cole um link do YouTube ou abra um vídeo de guitarra e receba a tablatura sincronizada.">
 <link rel="icon" href="icone.svg">
 <link rel="stylesheet" href="app.css">
 </head>
 <body data-stage="vazio">
-<header>
-  <h1>YouTab</h1>
+<div class="app">
+<header class="top">
+  <h1>Treino de guitarra</h1>
+  <nav class="seg s-tabs" aria-label="Seções"><a href="%LUME%#tecnica">Técnica</a><a href="%LUME%#improviso">Improviso</a><a href="./" class="on" aria-current="page">YouTab</a></nav>
+</header>
+<div class="acoes-topo">
   <p id="arquivo"></p>
-  <nav>
+  <div class="menu-topo">
     <button id="inicio">Novo link</button>
     <button id="abrir">Abrir arquivo</button>
     <button id="exportar" class="com-tab" aria-haspopup="true" aria-expanded="false">Exportar</button>
@@ -22,14 +27,14 @@
       <button data-x="video" hidden>Vídeo capturado (.webm)</button>
       <button data-x="json">Projeto, para continuar depois (.json)</button>
     </div>
-  </nav>
+  </div>
   <input id="file" type="file" accept="video/*,audio/*,.json" hidden>
-</header>
+</div>
 
 <main>
   <section id="vazio">
     <div>
-      <h2>Do vídeo para a tab, sem sair do seu computador</h2>
+      <h2>Cole um vídeo e receba a tab</h2>
       <p>O app ouve as notas, olha a mão no braço e escreve a tab junto com o vídeo. Funciona melhor com uma guitarra só, sem banda por cima.</p>
       <form id="form-link"><label for="link">Link do YouTube</label><div><input id="link" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="youtube.com/watch?v=…"><button class="forte">Abrir link</button></div></form>
       <p class="acoes"><button id="abrir2">Abrir arquivo do computador</button><button id="exemplo">Testar com um exemplo</button></p>
@@ -39,7 +44,7 @@
 
   <section id="yt">
     <div id="yt-tela"></div>
-    <aside>
+    <aside class="lado">
       <h3 id="yt-titulo">Escolha o trecho</h3>
       <form id="yt-form">
         <label>Começo<input id="yt-de" type="text" inputmode="decimal"></label>
@@ -61,8 +66,8 @@
       <canvas id="marcas"></canvas>
       <p id="instrucao" role="status" hidden></p>
     </div>
-    <aside>
-      <details id="trecho" open><summary>Trecho e afinação</summary><form id="ajustes">
+    <aside class="lado">
+      <details id="trecho" class="bloco" open><summary>Trecho e afinação</summary><form id="ajustes">
         <label>Afinação<select id="afinacao"></select></label>
         <label>Capotraste<input id="capo" type="number" min="0" max="11" value="0"></label>
         <label>De (s)<input id="de" type="number" min="0" step="0.1" value="0"></label>
@@ -70,12 +75,12 @@
         <label class="larga">Sensibilidade<input id="sens" type="range" min="0" max="1" step="0.1" value="0.5"><small>Menos: só notas claras. Mais: pega notas fracas, com mais erro.</small></label>
         <button class="forte larga" id="transcrever">Transcrever</button>
       </form></details>
-      <details id="banda"><summary>Tem banda por cima?</summary>
+      <details id="banda" class="bloco"><summary>Tem banda por cima?</summary>
         <p id="banda-texto"></p>
         <div class="acoes"><button id="baixar-som">1. Baixar o som</button><button id="usar-guitarra">2. Usar guitarra separada</button><button id="tirar-guitarra" hidden>Voltar ao som do vídeo</button></div>
         <input id="file-guitarra" type="file" accept="audio/*" hidden>
       </details>
-      <div id="mao" class="com-tab">
+      <div id="mao" class="com-tab bloco">
         <h3>Conferir pela mão</h3>
         <p id="mao-texto"></p>
         <div class="acoes"><button id="marcar">Marcar o braço</button><button id="ler" disabled>Ler a mão</button></div>
@@ -87,14 +92,14 @@
   <div id="progresso" role="status" hidden><span></span><progress max="1" value="0"></progress><button id="cancelar">Cancelar</button></div>
   <p id="erro" role="alert" hidden></p>
 
-  <section id="tab" class="com-tab">
+  <section id="tab" class="com-tab card">
     <div class="barra">
       <button id="tocar" class="forte" aria-label="Tocar">Tocar</button>
       <output id="relogio">0:00.0</output>
       <button id="loop" aria-pressed="false">Repetir frase</button>
       <label>Velocidade<select id="vel"><option value="0.25">25%</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option></select></label>
       <button id="so-tab" aria-pressed="false">Ouvir só a tab</button>
-      <span class="grupo" role="group" aria-label="Versão da tab"><button data-v="som" aria-pressed="true">Pelo som</button><button data-v="video" disabled>Com a mão</button><button data-v="dif" disabled>Comparar</button></span>
+      <span class="seg" role="group" aria-label="Versão da tab"><button data-v="som" aria-pressed="true">Pelo som</button><button data-v="video" disabled>Com a mão</button><button data-v="dif" disabled>Comparar</button></span>
       <span class="grupo" role="group" aria-label="Compasso"><output id="bpm"></output><button id="meio" aria-label="Metade do andamento">÷2</button><button id="dobro" aria-label="Dobro do andamento">×2</button><button id="um">O 1 é aqui</button></span>
       <span class="grupo"><button id="desfazer" aria-label="Desfazer">Desfazer</button><button id="refazer" aria-label="Refazer">Refazer</button></span>
     </div>
@@ -104,7 +109,9 @@
     <p class="miudo legenda"><b class="agora"></b> soando agora <b class="tonica"></b> tônica da escala <b class="escala"></b> escala da frase · número com <em>?</em>: posição incerta</p>
   </section>
 </main>
-<footer class="miudo">Nada do que você abre é enviado; só os links tocam pelo YouTube. Atalhos: espaço toca, ← → mudam de frase, L repete, G ouve só a tab, T marca o 1. <a href="creditos.txt">Créditos e licenças</a></footer>
+<footer class="s-foot">Nada do que você abre é enviado; só os links tocam pelo YouTube. Atalhos: espaço toca, ← → mudam de frase, L repete, G ouve só a tab, T marca o 1. <a href="creditos.txt">Créditos e licenças</a></footer>
+</div>
+<nav class="nav" aria-label="Seções"><div class="nav-in"><a href="%LUME%#tecnica">Técnica</a><a href="%LUME%#improviso">Improviso</a><a href="./" class="on" aria-current="page">YouTab</a></div></nav>
 <script type="module" src="app.js"></script>
 </body>
 </html>

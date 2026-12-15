@@ -6,5 +6,5 @@ TensorFlow.js, Google. Apache License 2.0. https://github.com/tensorflow/tfjs
 Leitura da mão: MediaPipe Hands, Google. Apache License 2.0. https://github.com/google-ai-edge/mediapipe
 Leitura e escrita de WebM: Mediabunny, Vanilagy. Mozilla Public License 2.0. https://github.com/Vanilagy/mediabunny
 Sons de guitarra e áudio de exemplo: tonejs-instruments, Nicholaus Brosowsky. CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). As amostras foram recombinadas para montar o exemplo. https://github.com/nbrosowsky/tonejs-instruments
-Fontes: Barlow e Barlow Condensed, Jeremy Tribby. SIL Open Font License 1.1.
+Fontes: Bricolage Grotesque (The Bricolage Grotesque Project Authors) e Figtree (The Figtree Project Authors). SIL Open Font License 1.1.
 Texto da Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0

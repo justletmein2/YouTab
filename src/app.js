@@ -236,15 +236,15 @@ function drawMarks() {
   const { c, w, h } = fit(marksEl); c.clearRect(0, 0, w, h);
   if (!S.hasVideo || !(marking || S.marks.length)) return;
   const b = videoBox(), P = ([x, y]) => [b.x + x * b.k, b.y + y * b.k];
-  const dot = (p) => { const [x, y] = P(p); c.beginPath(); c.arc(x, y, 5, 0, 7); c.fillStyle = '#ff7a4d'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); };
+  const dot = (p) => { const [x, y] = P(p); c.beginPath(); c.arc(x, y, 5, 0, 7); c.fillStyle = '#E07A5F'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); };
   if (marking) return marking.forEach(dot);
   if (!video.paused) return;
   const corners = cornersAt(S.marks, video.currentTime), inv = fromNeck(corners);
   if (!inv) return;
-  c.lineWidth = 1.5; c.font = '600 13px "Barlow Condensed"'; c.textAlign = 'center';
+  c.lineWidth = 1.5; c.font = '700 12px "Figtree Variable"'; c.textAlign = 'center';
   for (let f = 0; f <= 19; f++) {
     const a = P(apply(inv, [fretToU(f), 0])), d = P(apply(inv, [fretToU(f), 1]));
-    c.strokeStyle = f % 12 ? '#ffffffa0' : '#ff7a4d'; c.beginPath(); c.moveTo(...a); c.lineTo(...d); c.stroke();
+    c.strokeStyle = f % 12 ? '#ffffffa0' : '#E07A5F'; c.beginPath(); c.moveTo(...a); c.lineTo(...d); c.stroke();
   }
   corners.forEach(dot);
 }
@@ -373,7 +373,7 @@ document.querySelectorAll('[data-v]').forEach((b) => { b.onclick = () => { S.mod
 $('meio').onclick = () => { S.beat.bpm /= 2; rebuild(); }; $('dobro').onclick = () => { S.beat.bpm *= 2; rebuild(); };
 const setOne = () => { if (S.beat) { S.beat.offset = video.currentTime; rebuild(); } };
 $('um').onclick = setOne; $('desfazer').onclick = () => step('undo', 'redo'); $('refazer').onclick = () => step('redo', 'undo');
-document.addEventListener('pointerdown', (e) => { if (!e.target.closest('nav')) menu(false); });
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.menu-topo')) menu(false); });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { closeEditor(); menu(false); stopMarking(); return; }
   if (document.body.dataset.stage !== 'pronto') return;
@@ -383,6 +383,6 @@ document.addEventListener('keydown', (e) => {
   if (k) { e.preventDefault(); k(); }
 });
 for (const ev of ['dragover', 'dragleave', 'drop']) document.addEventListener(ev, (e) => { e.preventDefault(); document.body.classList.toggle('soltar', ev === 'dragover'); if (ev === 'drop') open(e.dataTransfer.files[0]); });
-document.fonts?.load('600 21px "Barlow Condensed"');
+document.fonts?.load('700 19px "Figtree Variable"');
 if (location.hash === '#teste') window.vtt = { S, open, transcribe, detectHands, rebuild };
 frame();
