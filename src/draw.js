@@ -10,7 +10,7 @@ export function fit(canvas) {
   return { c, w: r.width, h: r.height };
 }
 
-export const laneY = (h, s) => 44 + ((5 - s) * (h - 74)) / 5;
+export const laneY = (h, s) => 62 + ((5 - s) * (h - 90)) / 5;
 
 export function drawLane(canvas, v) {
   const { c, w, h } = fit(canvas);

@@ -6,6 +6,8 @@ import { splitPhrases, estimateBeat } from './core/music.js';
 import { toAscii, toMidi } from './core/export.js';
 import { cornersAt, fromNeck, apply, fretToU } from './core/neck.js';
 import { scanHands, hintLookup, detectHands } from './vision.js';
+import { canCapture, makePlayer, captureSection, captureOtherTab } from './youtube.js';
+import { parseYouTube, parseClock } from './core/link.js';
 import { drawLane, drawNeck, fit } from './draw.js';
 
 const $ = (id) => document.getElementById(id);
@@ -34,10 +36,12 @@ async function work(label, fn) {
 const check = (signal) => { if (signal.aborted) throw new DOMException('', 'AbortError'); };
 
 // ---------- abrir ----------
-async function open(file) {
+async function open(file, captured = false) {
   if (!file) return;
-  job?.abort();
+  if (!captured) job?.abort();
   if (/\.json$/i.test(file.name)) return openProject(file);
+  closeYouTube();
+  document.querySelector('[data-x=video]').hidden = !captured;
   if (S.url) URL.revokeObjectURL(S.url);
   const pending = S.pending; S.pending = null;
   Object.assign(S, { file, url: URL.createObjectURL(file), name: file.name.replace(/\.[^.]+$/, ''), audio: null, detected: [], edits: {}, undo: [], redo: [], marks: [], scan: null, mode: 'som', phrase: null, selected: null });
@@ -63,6 +67,57 @@ function restore(p) {
   for (const k of ['detected', 'edits', 'marks', 'scan', 'beat', 'tuning', 'capo']) S[k] = p[k];
   $('afinacao').value = S.tuning; $('capo').value = S.capo; S.mode = S.scan?.length ? 'video' : 'som';
   rebuild(); stage('pronto');
+}
+
+// ---------- YouTube ----------
+let yt = null;
+function closeYouTube() { try { yt?.player?.destroy(); } catch { /* já saiu */ } yt = null; $('yt-tela').replaceChildren(); }
+async function openLink(text) {
+  const link = parseYouTube(text);
+  if (!link) return fail('Não reconheci este link. Cole o endereço de um vídeo do YouTube.');
+  if (!canCapture()) return fail('Para usar links do YouTube, abra o app no Chrome ou no Edge, no computador. Neste navegador, só arquivos.');
+  fail(); video.pause(); closeYouTube(); const mine = yt = { ...link, player: null };
+  stage('youtube'); $('arquivo').textContent = ''; $('yt-titulo').textContent = 'Carregando o vídeo…';
+  $('yt-outra').hidden = true; $('yt-form').hidden = false; $('yt-ir').disabled = true;
+  $('yt-abrir').href = `https://www.youtube.com/watch?v=${link.id}&t=${link.start}s`;
+  $('yt-de').value = clock(link.start); $('yt-ate').value = clock(link.start + 60);
+  try {
+    const player = await makePlayer($('yt-tela'), link, (msg) => {
+      if (yt !== mine) return;
+      job?.abort(); fail(msg ?? 'O dono deste vídeo não deixa tocar fora do YouTube.');
+      $('yt-form').hidden = true; $('yt-outra').hidden = !!msg; $('yt-titulo').textContent = msg ? 'Vídeo indisponível' : 'Gravar de outra aba';
+    });
+    if (yt !== mine) { player.destroy(); return; }
+    mine.player = player;
+    if ($('yt-form').hidden) return;
+    $('yt-titulo').textContent = player.getVideoData?.().title || 'Escolha o trecho'; $('yt-ir').disabled = false;
+    const d = player.getDuration?.();
+    if (d > 0) $('yt-ate').value = clock(Math.min(link.start + 60, Math.floor(d * 10) / 10));
+  } catch (e) { if (yt === mine) { fail(e.message); stage('vazio'); closeYouTube(); } }
+}
+async function useCapture(blob) {
+  const title = (yt?.player?.getVideoData?.().title || 'Vídeo do YouTube').replace(/[\\/:*?"<>|#%]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+  await open(new File([blob], `${title}.webm`, { type: 'video/webm' }), true);
+}
+async function captureLink() {
+  const from = parseClock($('yt-de').value), to = parseClock($('yt-ate').value), len = yt.player.getDuration?.() || Infinity;
+  if (from == null || to == null) return fail('Escreva os tempos como 1:23 ou 83.');
+  if (from >= len) return fail('O começo passa do fim do vídeo.');
+  if (Math.min(to, len) - from < 2) return fail('O trecho precisa ter pelo menos 2 segundos.');
+  if (Math.min(to, len) - from > 300) return fail('Escolha um trecho de até 5 minutos.');
+  let ok = false; $('yt-ir').disabled = true;
+  await work('Pedindo permissão…', async (step, signal) => {
+    await useCapture(await captureSection(yt.player, $('yt-tela'), { from, to: Math.min(to, len - 0.15), signal, onProgress: step })); ok = true;
+  });
+  $('yt-ir').disabled = false;
+  if (ok) transcribe();
+}
+async function captureTab() {
+  const stop = new AbortController(); let ok = false;
+  $('yt-gravar').hidden = true; $('yt-parar').hidden = false; $('yt-parar').onclick = () => stop.abort();
+  await work('Escolha a aba do vídeo…', async (step, signal) => { await useCapture(await captureOtherTab({ signal, stop: stop.signal, onProgress: step })); ok = true; });
+  $('yt-gravar').hidden = false; $('yt-parar').hidden = true;
+  if (ok) transcribe();
 }
 
 // ---------- transcrever ----------
@@ -191,7 +246,7 @@ async function setSolo(on) {
 function frame() {
   requestAnimationFrame(frame);
   const st = document.body.dataset.stage;
-  if (st === 'vazio') return;
+  if (st === 'vazio' || st === 'youtube') return;
   drawMarks();
   if (st !== 'pronto') return;
   let t = video.currentTime;
@@ -262,6 +317,7 @@ document.querySelectorAll('[data-x]').forEach((b) => { b.onclick = () => {
   const o = { notes: S.notes, phrases: S.phrases, tuning: TUNINGS[S.tuning].notes, capo: S.capo, bpm: S.beat?.bpm, title: S.name };
   if (b.dataset.x === 'txt') save(toAscii(o), 'txt', 'text/plain;charset=utf-8');
   if (b.dataset.x === 'mid') save(toMidi(o), 'mid', 'audio/midi');
+  if (b.dataset.x === 'video') save(S.file, 'webm', 'video/webm');
   if (b.dataset.x === 'json') save(JSON.stringify({ app: 'casa-a-casa', v: 1, name: S.name, fileName: S.file.name, detected: S.detected, edits: S.edits, marks: S.marks, scan: S.scan, beat: S.beat, tuning: S.tuning, capo: S.capo }), 'casa.json', 'application/json');
   menu(false);
 }; });
@@ -270,6 +326,11 @@ const menu = (on) => { $('menu-exportar').hidden = !on; $('exportar').setAttribu
 // ---------- controles ----------
 $('abrir').onclick = $('abrir2').onclick = () => $('file').click();
 $('file').onchange = (e) => { open(e.target.files[0]); e.target.value = ''; };
+$('form-link').onsubmit = (e) => { e.preventDefault(); openLink($('link').value); };
+$('yt-form').onsubmit = (e) => { e.preventDefault(); captureLink(); };
+$('yt-gravar').onclick = captureTab;
+for (const k of ['de', 'ate']) $(`yt-${k}-aqui`).onclick = () => { const t = yt?.player?.getCurrentTime?.(); if (t != null) $(`yt-${k}`).value = clock(t); };
+$('inicio').onclick = () => { job?.abort(); video.pause(); closeYouTube(); fail(); stage('vazio'); $('link').select(); };
 $('exemplo').onclick = async () => {
   try { const r = await fetch('exemplo.mp3'); if (!r.ok) throw 0; await open(new File([await r.blob()], 'exemplo.mp3', { type: 'audio/mpeg' })); transcribe(); } catch { fail('Não deu para carregar o exemplo.'); }
 };

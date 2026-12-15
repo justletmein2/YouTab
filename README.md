@@ -1,6 +1,6 @@
 # Casa a Casa
 
-Abra um vídeo de guitarra e receba a tablatura, sincronizada com ele. Roda inteiro no navegador: sem conta, sem créditos, sem enviar o arquivo.
+Cole um link do YouTube ou abra um vídeo de guitarra e receba a tablatura, sincronizada com ele. Roda inteiro no navegador: sem conta, sem créditos, sem enviar o vídeo.
 
 ## Como funciona
 
@@ -10,6 +10,17 @@ Abra um vídeo de guitarra e receba a tablatura, sincronizada com ele. Roda inte
 4. **Mão.** Você marca quatro pontos no braço e o MediaPipe Hands procura os dedos em cada ataque. `src/core/neck.js` converte os pontos da imagem em casas, e o app corrige sozinho marcas um pouco deslocadas.
 
 Dá para trocar a casa de qualquer nota, comparar as duas versões, repetir frases, reduzir a velocidade, ouvir só a tab e exportar em texto, MIDI ou projeto.
+
+## Links do YouTube
+
+O app toca o trecho no player oficial e grava a própria aba, com som e imagem (`src/youtube.js`). Nada é baixado do YouTube, e a gravação fica na memória do navegador.
+
+- Precisa do Chrome ou do Edge no computador.
+- Leva o tempo do trecho, e a aba tem que ficar na frente.
+- Se o dono não deixa o vídeo tocar fora do YouTube, o app grava outra aba.
+- Para reabrir um projeto depois, exporte também o vídeo capturado.
+
+Use com vídeos que você pode gravar; os termos do YouTube restringem cópias.
 
 ## Rodar
 
@@ -38,7 +49,7 @@ Esses dois áudios foram montados com amostras de guitarra gravada e têm gabari
 ## Limites
 
 - Uma guitarra só. Banda por cima vira nota errada, porque não há separação de instrumentos.
-- Não abre link do YouTube: use um arquivo seu.
+- A captura do YouTube foi testada com um player simulado que segue a mesma interface, ainda não com o site real.
 - Trechos de até 5 minutos.
 - Distorção pesada em acordes, muito eco e câmera que se mexe pioram o resultado. Se a câmera se mexe, marque o braço em mais de um momento.
 

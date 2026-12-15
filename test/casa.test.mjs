@@ -7,6 +7,7 @@ import { assignFrets, assignWithHand, positionsFor, TUNINGS } from '../src/core/
 import { splitPhrases, estimateBeat, bestScale } from '../src/core/music.js';
 import { toAscii, toMidi } from '../src/core/export.js';
 import { fromNeck, apply, fretToU, readHand, cornersAt } from '../src/core/neck.js';
+import { parseYouTube, parseClock } from '../src/core/link.js';
 
 const SR = 22050, tuning = TUNINGS.padrao.notes;
 const run = async (name) => { const a = readWav(`${here}fixtures/${name}.wav`); return detectTechniques(cleanNotes(decodeNotes(await rawModel(a)), a, SR), a, SR); };
@@ -66,4 +67,11 @@ test('exportação', () => {
   const grid = txt.split('\n').filter((l) => /^..\|/.test(l)); assert.equal(new Set(grid.map((l) => l.length)).size, 1);
   const mid = toMidi({ notes, tuning }); assert.equal(String.fromCharCode(...mid.slice(0, 4)), 'MThd');
   assert.equal((mid[18] << 24) + (mid[19] << 16) + (mid[20] << 8) + mid[21], mid.length - 22);
+});
+test('links do YouTube e tempos', () => {
+  const id = 'aqz-KE-bpKQ';
+  for (const u of [`https://www.youtube.com/watch?v=${id}&list=x`, `youtu.be/${id}?si=abc`, `https://m.youtube.com/shorts/${id}`, `https://www.youtube.com/live/${id}`, `music.youtube.com/watch?v=${id}`]) assert.equal(parseYouTube(u)?.id, id, u);
+  assert.equal(parseYouTube(`https://youtu.be/${id}?t=1m30s`).start, 90); assert.equal(parseYouTube(`https://youtu.be/${id}?t=75`).start, 75);
+  for (const u of ['', 'oi', 'https://vimeo.com/1', 'https://youtube.com/@canal', `https://youtube.com.mal.com/watch?v=${id}`]) assert.equal(parseYouTube(u), null, u);
+  assert.equal(parseClock('1:23.5'), 83.5); assert.equal(parseClock('83'), 83); assert.equal(parseClock('1:02:03'), 3723); assert.equal(parseClock('a:1'), null);
 });

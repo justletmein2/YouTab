@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Casa a Casa · tab de guitarra a partir de vídeo</title>
-<meta name="description" content="Abra um vídeo de guitarra e receba a tablatura, sincronizada, sem enviar o arquivo para lugar nenhum.">
+<meta name="description" content="Cole um link do YouTube ou abra um vídeo de guitarra e receba a tablatura sincronizada.">
 <link rel="icon" href="icone.svg">
 <link rel="stylesheet" href="app.css">
 </head>
@@ -13,11 +13,13 @@
   <h1>Casa a Casa</h1>
   <p id="arquivo"></p>
   <nav>
-    <button id="abrir">Abrir vídeo</button>
+    <button id="inicio">Novo link</button>
+    <button id="abrir">Abrir arquivo</button>
     <button id="exportar" class="com-tab" aria-haspopup="true" aria-expanded="false">Exportar</button>
     <div id="menu-exportar" class="menu" hidden>
       <button data-x="txt">Tab em texto (.txt)</button>
       <button data-x="mid">MIDI, uma corda por canal (.mid)</button>
+      <button data-x="video" hidden>Vídeo capturado (.webm)</button>
       <button data-x="json">Projeto, para continuar depois (.json)</button>
     </div>
   </nav>
@@ -28,10 +30,29 @@
   <section id="vazio">
     <div>
       <h2>Do vídeo para a tab, sem sair do seu computador</h2>
-      <p>Abra a gravação de alguém tocando guitarra. O app ouve as notas, olha a mão no braço e escreve a tab junto com o vídeo.</p>
-      <p class="acoes"><button class="forte" id="abrir2">Abrir vídeo ou áudio</button><button id="exemplo">Testar com um exemplo</button></p>
-      <p class="miudo">MP4, MOV, WebM, MP3, WAV ou M4A. Também dá para soltar o arquivo aqui. Funciona melhor com uma guitarra só, sem banda por cima.</p>
+      <p>O app ouve as notas, olha a mão no braço e escreve a tab junto com o vídeo. Funciona melhor com uma guitarra só, sem banda por cima.</p>
+      <form id="form-link"><label for="link">Link do YouTube</label><div><input id="link" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="youtube.com/watch?v=…"><button class="forte">Abrir link</button></div></form>
+      <p class="acoes"><button id="abrir2">Abrir arquivo do computador</button><button id="exemplo">Testar com um exemplo</button></p>
+      <p class="miudo">Arquivos: MP4, MOV, WebM, MP3, WAV ou M4A. Também dá para soltar aqui.</p>
     </div>
+  </section>
+
+  <section id="yt">
+    <div id="yt-tela"></div>
+    <aside>
+      <h3 id="yt-titulo">Escolha o trecho</h3>
+      <form id="yt-form">
+        <label>Começo<input id="yt-de" type="text" inputmode="decimal"></label>
+        <label>Fim<input id="yt-ate" type="text" inputmode="decimal"></label>
+        <button type="button" id="yt-de-aqui">Começa aqui</button><button type="button" id="yt-ate-aqui">Termina aqui</button>
+        <button class="forte larga" id="yt-ir">Capturar e transcrever</button>
+        <small class="larga" id="yt-nota">O app toca o trecho e grava esta aba enquanto ele toca, então leva o tempo do trecho. O navegador vai pedir permissão: aceite com o áudio ligado. A gravação fica só no seu computador.</small>
+      </form>
+      <div id="yt-outra" hidden>
+        <p>Dá para gravar de outra aba: abra o vídeo no YouTube, volte aqui, clique em gravar e escolha a aba dele. Depois dê play lá.</p>
+        <div class="acoes"><a id="yt-abrir" target="_blank" rel="noopener">Abrir no YouTube</a><button id="yt-gravar" class="forte">Gravar outra aba</button><button id="yt-parar" class="forte" hidden>Parar e transcrever</button></div>
+      </div>
+    </aside>
   </section>
 
   <section id="palco">
@@ -78,7 +99,7 @@
     <p class="miudo legenda"><b class="agora"></b> soando agora <b class="tonica"></b> tônica da escala <b class="escala"></b> escala da frase · número com <em>?</em>: posição incerta</p>
   </section>
 </main>
-<footer class="miudo">Nada do que você abre é enviado. Atalhos: espaço toca, ← → mudam de frase, L repete, G ouve só a tab, T marca o 1. <a href="creditos.txt">Créditos e licenças</a></footer>
+<footer class="miudo">Nada do que você abre é enviado; só os links tocam pelo YouTube. Atalhos: espaço toca, ← → mudam de frase, L repete, G ouve só a tab, T marca o 1. <a href="creditos.txt">Créditos e licenças</a></footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>
