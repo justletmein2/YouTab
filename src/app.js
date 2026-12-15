@@ -3,10 +3,11 @@ import { decodeNotes, cleanNotes } from './core/clean.js';
 import { detectTechniques } from './core/techniques.js';
 import { assignFrets, assignWithHand, positionsFor, groupNotes, TUNINGS } from './core/fingering.js';
 import { splitPhrases, estimateBeat } from './core/music.js';
-import { toAscii, toMidi } from './core/export.js';
+import { toAscii, toMidi, toWav } from './core/export.js';
 import { cornersAt, fromNeck, apply, fretToU } from './core/neck.js';
 import { scanHands, hintLookup, detectHands } from './vision.js';
 import { canCapture, makePlayer, captureSection, captureOtherTab } from './youtube.js';
+import { findOffset, placeOn } from './core/align.js';
 import { parseYouTube, parseClock } from './core/link.js';
 import { drawLane, drawNeck, fit } from './draw.js';
 
@@ -44,9 +45,9 @@ async function open(file, captured = false) {
   document.querySelector('[data-x=video]').hidden = !captured;
   if (S.url) URL.revokeObjectURL(S.url);
   const pending = S.pending; S.pending = null;
-  Object.assign(S, { file, url: URL.createObjectURL(file), name: file.name.replace(/\.[^.]+$/, ''), audio: null, detected: [], edits: {}, undo: [], redo: [], marks: [], scan: null, mode: 'som', phrase: null, selected: null });
+  Object.assign(S, { stem: null, file, url: URL.createObjectURL(file), name: file.name.replace(/\.[^.]+$/, ''), audio: null, detected: [], edits: {}, undo: [], redo: [], marks: [], scan: null, mode: 'som', phrase: null, selected: null });
   video.src = S.url; video.playbackRate = +$('vel').value;
-  fail(); stopMarking(); stage('aberto'); $('arquivo').textContent = file.name;
+  $('banda').open = false; refreshStem(); fail(); stopMarking(); stage('aberto'); $('arquivo').textContent = file.name;
   try {
     await new Promise((ok, no) => { video.onloadedmetadata = ok; video.onerror = () => no(new Error('O navegador não abre este arquivo. Converta para MP4 (H.264) e tente de novo.')); });
   } catch (e) { fail(e.message); stage('vazio'); return; }
@@ -58,7 +59,7 @@ async function open(file, captured = false) {
 
 async function openProject(file) {
   let p;
-  try { p = JSON.parse(await file.text()); if (p.app !== 'videototab' || !Array.isArray(p.detected)) throw 0; } catch { return fail('Este arquivo não é um projeto do VideoToTab.'); }
+  try { p = JSON.parse(await file.text()); if (p.app !== 'youtab' || !Array.isArray(p.detected)) throw 0; } catch { return fail('Este arquivo não é um projeto do YouTab.'); }
   if (S.file && S.name === p.name) return restore(p);
   S.pending = p;
   fail(`Projeto lido. Agora abra o vídeo original: ${p.fileName}`);
@@ -124,13 +125,13 @@ async function captureTab() {
 async function transcribe() {
   await work('Lendo o som…', async (step, signal) => {
     S.tuning = $('afinacao').value; S.capo = +$('capo').value || 0;
-    const full = await decodeFile(S.file); check(signal);
+    const full = S.stem?.audio ?? await decodeFile(S.file); check(signal);
     const a = Math.max(0, +$('de').value || 0), b = Math.min(full.length / SR, +$('ate').value || 1e9);
     if (b - a < 0.5) throw new Error('O trecho é curto demais. Confira "De" e "Até".');
     if (b - a > 300) throw new Error('Escolha um trecho de até 5 minutos.');
     const audio = full.slice(Math.floor(a * SR), Math.floor(b * SR));
     let peak = 0; for (const v of audio) peak = Math.max(peak, Math.abs(v));
-    if (peak < 0.003) throw new Error('Este trecho está em silêncio.');
+    if (peak < 0.003) throw new Error(S.stem ? 'A guitarra separada está em silêncio neste trecho.' : 'Este trecho está em silêncio.');
     for (let i = 0; i < audio.length; i++) audio[i] *= 0.85 / peak;
     step('Ouvindo as notas…', 0);
     const raw = await runModel(audio, (p) => { step(null, p); check(signal); });
@@ -174,6 +175,29 @@ function listPhrases() {
   }));
   S.phrase = null;
 }
+
+// ---------- guitarra separada (Moises e afins) ----------
+function refreshStem() {
+  $('banda-texto').textContent = S.stem ? `Usando a guitarra de ${S.stem.name}. O vídeo continua com o som original.`
+    : 'Baixe o som, separe a guitarra no Moises ou em outro separador e traga a faixa de volta. Pode ser também a guitarra da música inteira: eu acho o ponto certo.';
+  $('tirar-guitarra').hidden = !S.stem;
+}
+async function useStem(file) {
+  if (!file) return;
+  let ok = false;
+  await work('Encaixando a guitarra no vídeo…', async (step, signal) => {
+    const [mix, stem] = [await decodeFile(S.file), await decodeFile(file)]; check(signal);
+    await new Promise((r) => setTimeout(r, 30));
+    const { offset, score } = findOffset(mix, stem, SR);
+    if (score < 0.2) throw new Error('Esta faixa não parece ser do mesmo vídeo. Confira se é a guitarra separada desta música.');
+    S.stem = { name: file.name, audio: placeOn(stem, offset, mix.length, SR), offset, score }; refreshStem(); ok = true;
+  });
+  if (ok) transcribe();
+}
+$('baixar-som').onclick = () => work('Preparando o som…', async () => save(toWav(await decodeFile(S.file, 44100), 44100), 'wav', 'audio/wav'));
+$('usar-guitarra').onclick = () => $('file-guitarra').click();
+$('file-guitarra').onchange = (e) => { useStem(e.target.files[0]); e.target.value = ''; };
+$('tirar-guitarra').onclick = () => { S.stem = null; refreshStem(); transcribe(); };
 
 // ---------- mão no vídeo ----------
 function refreshHand() {
@@ -318,7 +342,7 @@ document.querySelectorAll('[data-x]').forEach((b) => { b.onclick = () => {
   if (b.dataset.x === 'txt') save(toAscii(o), 'txt', 'text/plain;charset=utf-8');
   if (b.dataset.x === 'mid') save(toMidi(o), 'mid', 'audio/midi');
   if (b.dataset.x === 'video') save(S.file, 'webm', 'video/webm');
-  if (b.dataset.x === 'json') save(JSON.stringify({ app: 'videototab', v: 1, name: S.name, fileName: S.file.name, detected: S.detected, edits: S.edits, marks: S.marks, scan: S.scan, beat: S.beat, tuning: S.tuning, capo: S.capo }), 'videototab.json', 'application/json');
+  if (b.dataset.x === 'json') save(JSON.stringify({ app: 'youtab', v: 1, name: S.name, fileName: S.file.name, detected: S.detected, edits: S.edits, marks: S.marks, scan: S.scan, beat: S.beat, tuning: S.tuning, capo: S.capo }), 'youtab.json', 'application/json');
   menu(false);
 }; });
 const menu = (on) => { $('menu-exportar').hidden = !on; $('exportar').setAttribute('aria-expanded', on); };

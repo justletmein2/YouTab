@@ -8,6 +8,7 @@ import { splitPhrases, estimateBeat, bestScale } from '../src/core/music.js';
 import { toAscii, toMidi } from '../src/core/export.js';
 import { fromNeck, apply, fretToU, readHand, cornersAt } from '../src/core/neck.js';
 import { parseYouTube, parseClock } from '../src/core/link.js';
+import { findOffset, placeOn } from '../src/core/align.js';
 
 const SR = 22050, tuning = TUNINGS.padrao.notes;
 const run = async (name) => { const a = readWav(`${here}fixtures/${name}.wav`); return detectTechniques(cleanNotes(decodeNotes(await rawModel(a)), a, SR), a, SR); };
@@ -74,4 +75,29 @@ test('links do YouTube e tempos', () => {
   assert.equal(parseYouTube(`https://youtu.be/${id}?t=1m30s`).start, 90); assert.equal(parseYouTube(`https://youtu.be/${id}?t=75`).start, 75);
   for (const u of ['', 'oi', 'https://vimeo.com/1', 'https://youtube.com/@canal', `https://youtube.com.mal.com/watch?v=${id}`]) assert.equal(parseYouTube(u), null, u);
   assert.equal(parseClock('1:23.5'), 83.5); assert.equal(parseClock('83'), 83); assert.equal(parseClock('1:02:03'), 3723); assert.equal(parseClock('a:1'), null);
+});
+// Banda sintética: bumbo, caixa, baixo e um acorde de teclado.
+export function band(n) {
+  const x = new Float32Array(n); let seed = 3; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 1073741823.5) - 1;
+  for (let i = 0; i < n; i++) {
+    const t = i / SR, b = t % 0.5, hat = t % 0.25, beat = Math.floor(t / 0.5), root = [55, 43.65, 65.41, 49][Math.floor(t / 2) % 4];
+    x[i] = (beat % 2 ? 0.35 * rnd() * Math.exp(-b * 25) : 0.6 * Math.sin(2 * Math.PI * 60 * b) * Math.exp(-b * 14)) + 0.08 * rnd() * Math.exp(-hat * 60)
+      + 0.25 * Math.sin(2 * Math.PI * root * t) * Math.exp(-b * 3) + 0.05 * [4, 5, 6].reduce((a, h) => a + Math.sin(2 * Math.PI * root * h * t), 0);
+  }
+  return x;
+}
+test('guitarra separada: acha o encaixe e recupera as notas', async () => {
+  const g = readWav(`${here}fixtures/solo.wav`), T = truth('solo'), b = band(g.length), mix = g.map((v, i) => 0.5 * v + 0.5 * b[i]);
+  for (const lead of [0, 0.05, 21.3]) {
+    const tail = lead > 1 ? 15 : 0, stem = new Float32Array(g.length + Math.round((lead + tail) * SR)); stem.set(g, Math.round(lead * SR));
+    if (lead > 1) { stem.set(g.slice(SR * 2, SR * 11).reverse(), SR); }
+    const r = findOffset(mix, stem, SR);
+    assert.ok(Math.abs(r.offset - lead) < 0.01, `esperado ${lead}, achou ${r.offset}`); assert.ok(r.score > 0.2, `confiança ${r.score}`);
+  }
+  const other = readWav(`${here}fixtures/acordes.wav`); const bad = findOffset(mix, other, SR).score, good = findOffset(mix, g, SR).score;
+  console.log('confiança certa', good.toFixed(2), 'errada', bad.toFixed(2)); assert.ok(good > 0.2 && bad < 0.2);
+  const go = async (a) => match(assignFrets(detectTechniques(cleanNotes(decodeNotes(await rawModel(a)), a, SR), a, SR)).notes, T);
+  const dirty = await go(mix), clean = await go(placeOn(g, 0, mix.length, SR));
+  console.log('com banda', dirty.pairs.length, 'certas', dirty.extra.length, 'a mais; separada', clean.pairs.length, clean.extra.length);
+  assert.equal(clean.missed.length + clean.extra.length, 0);
 });

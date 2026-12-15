@@ -37,7 +37,7 @@ form{display:grid;grid-template-columns:1fr 1fr;gap:10px}form label{display:grid
 summary{cursor:pointer;font:600 20px/1.2 "Barlow Condensed",sans-serif;margin-bottom:8px}
 body[data-stage=pronto] #tela,body[data-stage=pronto] aside{height:min(40vh,460px);max-height:min(40vh,460px)}
 body.so-som #palco{grid-template-columns:1fr}body.so-som #tela{display:none}body.so-som aside{height:auto!important;max-height:none!important;width:100%}body.so-som form{max-width:520px}body.so-som #frases{display:flex;gap:8px;overflow:auto}body.so-som:not([data-stage=pronto]) #frases{display:none}body.so-som #frases button{width:auto;flex:none}
-#mao p{margin:0 0 8px;font-size:15px;color:var(--fraco)}
+#banda p,#mao p{margin:0 0 8px;font-size:15px;color:var(--fraco)}
 #frases button{display:block;width:100%;text-align:left;margin-bottom:6px;white-space:normal;line-height:1.35}#frases button[aria-current=true]{border-color:var(--coral);box-shadow:inset 4px 0 var(--coral)}#frases small{display:block}
 #progresso{display:flex;gap:12px;align-items:center;margin:0 20px 14px}#progresso progress{flex:1}
 #erro{margin:0 20px 14px;padding:10px 14px;background:#5a2418;border-radius:6px}

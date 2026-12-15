@@ -4,11 +4,11 @@ import * as tf from '@tensorflow/tfjs';
 export const SR = 22050;
 let model = null;
 
-export async function decodeFile(file) {
+export async function decodeFile(file, rate = SR) {
   const ctx = new AudioContext();
   try {
     const buf = await ctx.decodeAudioData(await file.arrayBuffer());
-    const off = new OfflineAudioContext(1, Math.ceil(buf.duration * SR), SR);
+    const off = new OfflineAudioContext(1, Math.ceil(buf.duration * rate), rate);
     const src = off.createBufferSource();
     src.buffer = buf; src.connect(off.destination); src.start();
     return (await off.startRendering()).getChannelData(0);

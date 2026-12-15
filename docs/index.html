@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VideoToTab · tab de guitarra a partir de vídeo</title>
+<title>YouTab · tab de guitarra a partir de vídeo</title>
 <meta name="description" content="Cole um link do YouTube ou abra um vídeo de guitarra e receba a tablatura sincronizada.">
 <link rel="icon" href="icone.svg">
 <link rel="stylesheet" href="app.css">
 </head>
 <body data-stage="vazio">
 <header>
-  <h1>VideoToTab</h1>
+  <h1>YouTab</h1>
   <p id="arquivo"></p>
   <nav>
     <button id="inicio">Novo link</button>
@@ -70,6 +70,11 @@
         <label class="larga">Sensibilidade<input id="sens" type="range" min="0" max="1" step="0.1" value="0.5"><small>Menos: só notas claras. Mais: pega notas fracas, com mais erro.</small></label>
         <button class="forte larga" id="transcrever">Transcrever</button>
       </form></details>
+      <details id="banda"><summary>Tem banda por cima?</summary>
+        <p id="banda-texto"></p>
+        <div class="acoes"><button id="baixar-som">1. Baixar o som</button><button id="usar-guitarra">2. Usar guitarra separada</button><button id="tirar-guitarra" hidden>Voltar ao som do vídeo</button></div>
+        <input id="file-guitarra" type="file" accept="audio/*" hidden>
+      </details>
       <div id="mao" class="com-tab">
         <h3>Conferir pela mão</h3>
         <p id="mao-texto"></p>

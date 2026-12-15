@@ -1,4 +1,4 @@
-VideoToTab — créditos e licenças
+YouTab — créditos e licenças
 
 Código do app: MIT.
 Detecção de notas: Basic Pitch, Spotify. Apache License 2.0. https://github.com/spotify/basic-pitch-ts

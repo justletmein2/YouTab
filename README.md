@@ -1,4 +1,4 @@
-# VideoToTab
+# YouTab
 
 Cole um link do YouTube ou abra um vídeo de guitarra e receba a tablatura, sincronizada com ele. Roda inteiro no navegador: sem conta, sem créditos, sem enviar o vídeo.
 
@@ -21,6 +21,14 @@ O app toca o trecho no player oficial e grava a própria aba, com som e imagem (
 - Para reabrir um projeto depois, exporte também o vídeo capturado.
 
 Use com vídeos que você pode gravar; os termos do YouTube restringem cópias.
+
+## Vídeo com banda
+
+O app não separa instrumentos, mas aceita a guitarra já separada em outro lugar:
+
+1. Em "Tem banda por cima?", clique em "Baixar o som".
+2. Separe a guitarra no Moises, no Demucs ou em outro separador e baixe só essa faixa.
+3. Clique em "Usar guitarra separada". O app acha o encaixe com o vídeo (`src/core/align.js`), mesmo que a faixa seja da música inteira, e transcreve de novo.
 
 ## Rodar
 
@@ -48,7 +56,7 @@ Esses dois áudios foram montados com amostras de guitarra gravada e têm gabari
 
 ## Limites
 
-- Uma guitarra só. Banda por cima vira nota errada, porque não há separação de instrumentos.
+- Uma guitarra só. Banda por cima vira nota errada: separe a guitarra antes (veja abaixo).
 - A captura do YouTube foi testada com um player simulado que segue a mesma interface, ainda não com o site real.
 - Trechos de até 5 minutos.
 - Distorção pesada em acordes, muito eco e câmera que se mexe pioram o resultado. Se a câmera se mexe, marque o braço em mais de um momento.
