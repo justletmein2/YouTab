@@ -1,0 +1,22 @@
+{
+  "name": "casa-a-casa",
+  "version": "0.1.0",
+  "description": "Transforma vídeo de guitarra em tablatura, direto no navegador.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/serve.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@mediapipe/hands": "^0.4.1675469240",
+    "@spotify/basic-pitch": "^1.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

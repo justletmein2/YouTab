@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casa a Casa · tab de guitarra a partir de vídeo</title>
+<meta name="description" content="Abra um vídeo de guitarra e receba a tablatura, sincronizada, sem enviar o arquivo para lugar nenhum.">
+<link rel="icon" href="icone.svg">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-stage="vazio">
+<header>
+  <h1>Casa a Casa</h1>
+  <p id="arquivo"></p>
+  <nav>
+    <button id="abrir">Abrir vídeo</button>
+    <button id="exportar" class="com-tab" aria-haspopup="true" aria-expanded="false">Exportar</button>
+    <div id="menu-exportar" class="menu" hidden>
+      <button data-x="txt">Tab em texto (.txt)</button>
+      <button data-x="mid">MIDI, uma corda por canal (.mid)</button>
+      <button data-x="json">Projeto, para continuar depois (.json)</button>
+    </div>
+  </nav>
+  <input id="file" type="file" accept="video/*,audio/*,.json" hidden>
+</header>
+
+<main>
+  <section id="vazio">
+    <div>
+      <h2>Do vídeo para a tab, sem sair do seu computador</h2>
+      <p>Abra a gravação de alguém tocando guitarra. O app ouve as notas, olha a mão no braço e escreve a tab junto com o vídeo.</p>
+      <p class="acoes"><button class="forte" id="abrir2">Abrir vídeo ou áudio</button><button id="exemplo">Testar com um exemplo</button></p>
+      <p class="miudo">MP4, MOV, WebM, MP3, WAV ou M4A. Também dá para soltar o arquivo aqui. Funciona melhor com uma guitarra só, sem banda por cima.</p>
+    </div>
+  </section>
+
+  <section id="palco">
+    <div id="tela">
+      <video id="video" playsinline></video>
+      <canvas id="marcas"></canvas>
+      <p id="instrucao" role="status" hidden></p>
+    </div>
+    <aside>
+      <details id="trecho" open><summary>Trecho e afinação</summary><form id="ajustes">
+        <label>Afinação<select id="afinacao"></select></label>
+        <label>Capotraste<input id="capo" type="number" min="0" max="11" value="0"></label>
+        <label>De (s)<input id="de" type="number" min="0" step="0.1" value="0"></label>
+        <label>Até (s)<input id="ate" type="number" min="0" step="0.1"></label>
+        <label class="larga">Sensibilidade<input id="sens" type="range" min="0" max="1" step="0.1" value="0.5"><small>Menos: só notas claras. Mais: pega notas fracas, com mais erro.</small></label>
+        <button class="forte larga" id="transcrever">Transcrever</button>
+      </form></details>
+      <div id="mao" class="com-tab">
+        <h3>Conferir pela mão</h3>
+        <p id="mao-texto"></p>
+        <div class="acoes"><button id="marcar">Marcar o braço</button><button id="ler" disabled>Ler a mão</button></div>
+      </div>
+      <div id="frases" class="com-tab"></div>
+    </aside>
+  </section>
+
+  <div id="progresso" role="status" hidden><span></span><progress max="1" value="0"></progress><button id="cancelar">Cancelar</button></div>
+  <p id="erro" role="alert" hidden></p>
+
+  <section id="tab" class="com-tab">
+    <div class="barra">
+      <button id="tocar" class="forte" aria-label="Tocar">Tocar</button>
+      <output id="relogio">0:00.0</output>
+      <button id="loop" aria-pressed="false">Repetir frase</button>
+      <label>Velocidade<select id="vel"><option value="0.25">25%</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option></select></label>
+      <button id="so-tab" aria-pressed="false">Ouvir só a tab</button>
+      <span class="grupo" role="group" aria-label="Versão da tab"><button data-v="som" aria-pressed="true">Pelo som</button><button data-v="video" disabled>Com a mão</button><button data-v="dif" disabled>Comparar</button></span>
+      <span class="grupo" role="group" aria-label="Compasso"><output id="bpm"></output><button id="meio" aria-label="Metade do andamento">÷2</button><button id="dobro" aria-label="Dobro do andamento">×2</button><button id="um">O 1 é aqui</button></span>
+      <span class="grupo"><button id="desfazer" aria-label="Desfazer">Desfazer</button><button id="refazer" aria-label="Refazer">Refazer</button></span>
+    </div>
+    <div id="faixa"><canvas id="lane" tabindex="0" aria-label="Tablatura. Arraste para andar no tempo, clique num número para trocar a casa."></canvas><div id="editor" class="menu" hidden></div></div>
+    <input id="tempo" type="range" min="0" max="1" step="0.01" value="0" aria-label="Posição na música">
+    <canvas id="neck" aria-hidden="true"></canvas>
+    <p class="miudo legenda"><b class="agora"></b> soando agora <b class="tonica"></b> tônica da escala <b class="escala"></b> escala da frase · número com <em>?</em>: posição incerta</p>
+  </section>
+</main>
+<footer class="miudo">Nada do que você abre é enviado. Atalhos: espaço toca, ← → mudam de frase, L repete, G ouve só a tab, T marca o 1. <a href="creditos.txt">Créditos e licenças</a></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
