@@ -74,3 +74,8 @@ body.so-som #palco{grid-template-columns:minmax(0,1fr)}body.so-som #tela{display
 #tela,#yt-tela{box-shadow:0 0 0 1px var(--line)}
 /* mesma altura e recuo do cabeçalho das outras abas, para nada pular ao trocar */
 @media(min-width:1024px){.app{padding-top:0}.top{height:72px;margin:0 0 14px;padding:0 104px 0 0}}
+/* Captura: quanto maior o player, mais detalhe da mão na gravação. */
+#yt{grid-template-columns:minmax(0,1fr)}
+#yt-tela{grid-column:1;grid-row:1;justify-self:center;max-height:76vh;width:min(100%,calc(76vh*16/9))}
+#yt .lado{grid-column:1;grid-row:2}
+@media(min-width:900px){#yt-form{grid-template-columns:110px auto 110px auto minmax(0,1fr);align-items:end}#yt-form label:nth-of-type(1),#yt-de-aqui,#yt-ate-aqui{order:0}#yt-form label:nth-of-type(1){order:1}#yt-de-aqui{order:2}#yt-form label:nth-of-type(2){order:3}#yt-ate-aqui{order:4}#yt-ir{order:5;grid-column:auto}#yt-nota{order:6}}
