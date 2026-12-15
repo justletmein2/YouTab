@@ -24,7 +24,7 @@ h3,summary{font:700 18px/1.2 var(--font-display);letter-spacing:-.01em;margin:0 
 .nav-in{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
 .nav a{padding:14px 0 16px;font-weight:700;font-size:15px;letter-spacing:-.01em;color:var(--muted);text-decoration:none;text-align:center;position:relative}
 .nav a.on{color:var(--ink)}.nav a.on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--acc)}
-button,#yt-abrir{font:700 15px/1.2 var(--font-body);border:0;border-radius:12px;padding:11px 14px;min-height:42px;background:var(--surface-2);color:var(--ink);cursor:pointer}
+button,.botao{font:700 15px/1.2 var(--font-body);border:0;border-radius:12px;padding:11px 14px;min-height:42px;background:var(--surface-2);color:var(--ink);cursor:pointer}
 button:disabled{opacity:.4;cursor:default}button[aria-pressed=true]{background:var(--acc-soft)}
 .forte{background:var(--acc-deep)!important;color:var(--on-acc)!important}
 select,input[type=number],input[type=text]{font:600 15px/1.2 var(--font-body);color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:11px;padding:9px 10px;min-height:42px}
@@ -33,7 +33,7 @@ select,input[type=number],input[type=text]{font:600 15px/1.2 var(--font-body);co
 .menu-topo{position:relative;display:flex;gap:8px;flex:none}
 .menu{position:absolute;z-index:6;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;gap:6px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 #menu-exportar{right:0;top:48px;min-width:270px}.menu button{text-align:left}
-.card,#vazio>div,.bloco,.lado>form,#yt-form,#yt-outra{background:var(--surface);box-shadow:0 0 0 1px color-mix(in srgb,var(--line) 80%,transparent)}
+.card,#vazio>div,.bloco,.lado>form,#yt-form,#yt-outra,#yt-cel{background:var(--surface);box-shadow:0 0 0 1px color-mix(in srgb,var(--line) 80%,transparent)}
 .card,#vazio>div{border-radius:22px;padding:16px}.bloco{border-radius:16px;padding:13px 14px}
 .com-tab,#palco,#yt{display:none}
 body:not([data-stage=vazio]) #vazio,body[data-stage=vazio] .acoes-topo{display:none}
@@ -57,7 +57,7 @@ summary{cursor:pointer;margin:0}details[open] summary{margin-bottom:10px}
 #frases button{display:block;width:100%;text-align:left;margin-bottom:6px;background:transparent;border:1.5px solid var(--line);white-space:normal}
 #frases button[aria-current=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}#frases button[aria-current=true] small{color:inherit;opacity:.75}#frases small{display:block;font-weight:500;margin-top:3px}
 #yt-tela{background:#000;isolation:isolate;overflow:hidden;aspect-ratio:16/9;max-height:74vh;width:min(100%,calc(74vh*16/9))}#yt-tela iframe{display:block;width:100%;height:100%;border:0}
-#yt-form,#yt-outra{border-radius:16px;padding:14px}#yt-outra p{margin:0 0 10px;font-size:15px}#yt-abrir{display:inline-flex;align-items:center;text-decoration:none}
+#yt-form,#yt-outra,#yt-cel{border-radius:16px;padding:14px}#yt-outra p,#yt-cel p{margin:0 0 10px;font-size:15px}.botao{display:inline-flex;align-items:center;text-decoration:none}
 #progresso{display:flex;gap:12px;align-items:center;margin:0 0 14px;font-size:15px;font-weight:600}#progresso progress{flex:1;min-width:60px}
 #erro{margin:0 0 14px;padding:11px 14px;background:var(--rust-soft);border-radius:12px}
 #tab{padding:14px 0 8px;overflow:clip}
@@ -79,3 +79,6 @@ body.so-som #palco{grid-template-columns:minmax(0,1fr)}body.so-som #tela{display
 #yt-tela{grid-column:1;grid-row:1;justify-self:center;max-height:76vh;width:min(100%,calc(76vh*16/9))}
 #yt .lado{grid-column:1;grid-row:2}
 @media(min-width:900px){#yt-form{grid-template-columns:110px auto 110px auto minmax(0,1fr);align-items:end}#yt-form label:nth-of-type(1),#yt-de-aqui,#yt-ate-aqui{order:0}#yt-form label:nth-of-type(1){order:1}#yt-de-aqui{order:2}#yt-form label:nth-of-type(2){order:3}#yt-ate-aqui{order:4}#yt-ir{order:5;grid-column:auto}#yt-nota{order:6}}
+
+#yt-passos{margin:0 0 14px;padding-left:22px;display:grid;gap:7px;font-size:15px}
+body.celular #yt-tela{display:none}

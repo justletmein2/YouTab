@@ -15,7 +15,8 @@ Dá para trocar a casa de qualquer nota, comparar as duas versões, repetir fras
 
 O app toca o trecho no player oficial e grava a própria aba, com som e imagem (`src/youtube.js`). Nada é baixado do YouTube, e a gravação fica na memória do navegador.
 
-- Precisa do Chrome ou do Edge no computador.
+- No computador, precisa do Chrome ou do Edge.
+- No celular nenhum navegador permite essa captura. O app ensina a gravar a tela com o som do aparelho e abrir o arquivo.
 - Leva o tempo do trecho, e a aba tem que ficar na frente.
 - Se o dono não deixa o vídeo tocar fora do YouTube, o app grava outra aba.
 - Para reabrir um projeto depois, exporte também o vídeo capturado.

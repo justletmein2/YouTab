@@ -76,10 +76,11 @@ function closeYouTube() { try { yt?.player?.destroy(); } catch { /* já saiu */ 
 async function openLink(text) {
   const link = parseYouTube(text);
   if (!link) return fail('Não reconheci este link. Cole o endereço de um vídeo do YouTube.');
-  if (!canCapture()) return fail('Para usar links do YouTube, abra o app no Chrome ou no Edge, no computador. Neste navegador, só arquivos.');
+  const phone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+  if (!canCapture()) return phone ? guidePhone(link) : fail('Para usar links do YouTube no computador, abra o app no Chrome ou no Edge. Neste navegador, só arquivos.');
   fail(); video.pause(); closeYouTube(); const mine = yt = { ...link, player: null };
   stage('youtube'); $('arquivo').textContent = ''; $('yt-titulo').textContent = 'Carregando o vídeo…';
-  $('yt-outra').hidden = true; $('yt-form').hidden = false; $('yt-ir').disabled = true;
+  $('yt-outra').hidden = $('yt-cel').hidden = true; $('yt-form').hidden = false; document.body.classList.remove('celular'); $('yt-ir').disabled = true;
   $('yt-abrir').href = `https://www.youtube.com/watch?v=${link.id}&t=${link.start}s`;
   $('yt-de').value = clock(link.start); $('yt-ate').value = clock(link.start + 60);
   try {
@@ -96,6 +97,21 @@ async function openLink(text) {
     if (d > 0) $('yt-ate').value = clock(Math.min(link.start + 60, Math.floor(d * 10) / 10));
   } catch (e) { if (yt === mine) { fail(e.message); stage('vazio'); closeYouTube(); } }
 }
+// Celular: nenhum navegador deixa um site gravar a tela, mas o próprio aparelho grava.
+function guidePhone(link) {
+  const ios = !/Android/i.test(navigator.userAgent), t = link.start ? ` a partir de ${clock(link.start).replace(/\.0$/, '')}` : '';
+  const steps = [
+    ios ? 'Abra a Central de Controle, segure o botão de gravar a tela e deixe o microfone desligado.' : 'Nas configurações rápidas, toque em Gravar tela e escolha o som do aparelho (ou "sons de mídia"), sem microfone.',
+    `Comece a gravar, abra o vídeo no YouTube e toque o trecho${t} em tela cheia, com o celular deitado.`,
+    'Pare a gravação, volte aqui e abra o arquivo. Se sobrar começo ou fim, ajuste em "Trecho e afinação".',
+  ];
+  fail(); video.pause(); closeYouTube(); stage('youtube'); document.body.classList.add('celular');
+  $('arquivo').textContent = ''; $('yt-titulo').textContent = 'No celular, grave a tela';
+  $('yt-form').hidden = $('yt-outra').hidden = true; $('yt-cel').hidden = false;
+  $('yt-passos').replaceChildren(...steps.map((x) => Object.assign(document.createElement('li'), { textContent: x })));
+  $('yt-abrir-cel').href = `https://www.youtube.com/watch?v=${link.id}&t=${link.start}s`;
+}
+$('yt-gravacao').onclick = () => $('file').click();
 async function useCapture(blob) {
   const title = (yt?.player?.getVideoData?.().title || 'Vídeo do YouTube').replace(/[\\/:*?"<>|#%]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
   await open(new File([blob], `${title}.webm`, { type: 'video/webm' }), true);

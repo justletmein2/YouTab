@@ -53,9 +53,14 @@
         <button class="forte larga" id="yt-ir">Capturar e transcrever</button>
         <small class="larga" id="yt-nota">O app toca o trecho e grava esta aba enquanto ele toca, então leva o tempo do trecho. O navegador vai pedir permissão: aceite com o áudio ligado. A gravação fica só no seu computador.</small>
       </form>
+      <div id="yt-cel" hidden>
+        <p>O navegador do celular não deixa um site gravar o vídeo. A gravação de tela do próprio aparelho resolve, de graça:</p>
+        <ol id="yt-passos"></ol>
+        <div class="acoes"><a id="yt-abrir-cel" class="botao" target="_blank" rel="noopener">1. Abrir no YouTube</a><button id="yt-gravacao" class="forte">2. Abrir a gravação</button></div>
+      </div>
       <div id="yt-outra" hidden>
         <p>Dá para gravar de outra aba: abra o vídeo no YouTube, volte aqui, clique em gravar e escolha a aba dele. Depois dê play lá.</p>
-        <div class="acoes"><a id="yt-abrir" target="_blank" rel="noopener">Abrir no YouTube</a><button id="yt-gravar" class="forte">Gravar outra aba</button><button id="yt-parar" class="forte" hidden>Parar e transcrever</button></div>
+        <div class="acoes"><a id="yt-abrir" class="botao" target="_blank" rel="noopener">Abrir no YouTube</a><button id="yt-gravar" class="forte">Gravar outra aba</button><button id="yt-parar" class="forte" hidden>Parar e transcrever</button></div>
       </div>
     </aside>
   </section>
