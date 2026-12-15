@@ -58,7 +58,7 @@ async function open(file, captured = false) {
 
 async function openProject(file) {
   let p;
-  try { p = JSON.parse(await file.text()); if (p.app !== 'casa-a-casa' || !Array.isArray(p.detected)) throw 0; } catch { return fail('Este arquivo não é um projeto do Casa a Casa.'); }
+  try { p = JSON.parse(await file.text()); if (p.app !== 'videototab' || !Array.isArray(p.detected)) throw 0; } catch { return fail('Este arquivo não é um projeto do VideoToTab.'); }
   if (S.file && S.name === p.name) return restore(p);
   S.pending = p;
   fail(`Projeto lido. Agora abra o vídeo original: ${p.fileName}`);
@@ -318,7 +318,7 @@ document.querySelectorAll('[data-x]').forEach((b) => { b.onclick = () => {
   if (b.dataset.x === 'txt') save(toAscii(o), 'txt', 'text/plain;charset=utf-8');
   if (b.dataset.x === 'mid') save(toMidi(o), 'mid', 'audio/midi');
   if (b.dataset.x === 'video') save(S.file, 'webm', 'video/webm');
-  if (b.dataset.x === 'json') save(JSON.stringify({ app: 'casa-a-casa', v: 1, name: S.name, fileName: S.file.name, detected: S.detected, edits: S.edits, marks: S.marks, scan: S.scan, beat: S.beat, tuning: S.tuning, capo: S.capo }), 'casa.json', 'application/json');
+  if (b.dataset.x === 'json') save(JSON.stringify({ app: 'videototab', v: 1, name: S.name, fileName: S.file.name, detected: S.detected, edits: S.edits, marks: S.marks, scan: S.scan, beat: S.beat, tuning: S.tuning, capo: S.capo }), 'videototab.json', 'application/json');
   menu(false);
 }; });
 const menu = (on) => { $('menu-exportar').hidden = !on; $('exportar').setAttribute('aria-expanded', on); };
@@ -360,5 +360,5 @@ document.addEventListener('keydown', (e) => {
 });
 for (const ev of ['dragover', 'dragleave', 'drop']) document.addEventListener(ev, (e) => { e.preventDefault(); document.body.classList.toggle('soltar', ev === 'dragover'); if (ev === 'drop') open(e.dataTransfer.files[0]); });
 document.fonts?.load('600 21px "Barlow Condensed"');
-if (location.hash === '#teste') window.casa = { S, open, transcribe, detectHands, rebuild };
+if (location.hash === '#teste') window.vtt = { S, open, transcribe, detectHands, rebuild };
 frame();

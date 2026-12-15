@@ -1,4 +1,4 @@
-# Casa a Casa
+# VideoToTab
 
 Cole um link do YouTube ou abra um vídeo de guitarra e receba a tablatura, sincronizada com ele. Roda inteiro no navegador: sem conta, sem créditos, sem enviar o vídeo.
 
